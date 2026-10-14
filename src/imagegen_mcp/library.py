@@ -53,6 +53,19 @@ def poster_of(rel: str) -> str:
     return f"{POSTERS}/{rel[: -len(Path(rel).suffix)]}.webp"
 
 
+def shared_dir(path: Path) -> Path:
+    """mkdir -p for output folders, writable by everyone: extensions run as their own non-root user and save into the
+    same day folders as the image server (which runs as root), so a folder the server made first must not lock them
+    out. Also opens up an existing folder made before this (best effort: chmod fails quietly where it is not ours)."""
+    path.mkdir(parents=True, exist_ok=True)
+    try:
+        if path.stat().st_mode & 0o777 != 0o777:
+            os.chmod(path, 0o777)
+    except OSError:
+        pass
+    return path
+
+
 def servable(rel: str) -> bool:
     """What the /outputs route serves: listed files, plus video posters."""
     rel = rel.replace("\\", "/")
@@ -231,7 +244,7 @@ class Library:
             return self._trash_entries()
 
     def _move(self, src: Path, dst: Path) -> None:
-        dst.parent.mkdir(parents=True, exist_ok=True)
+        shared_dir(dst.parent)
         if dst.exists():
             dst.unlink()
         shutil.move(str(src), str(dst))

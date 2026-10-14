@@ -29,7 +29,7 @@ from . import vectorize as vectorizer
 from .config import Config
 from .devices import DevicePlan, build_device_plan
 from .jobs import JobManager
-from .library import Library, listed
+from .library import Library, listed, shared_dir
 from .library import servable as _servable
 from .imaging import ImageInputError
 from .models import ModelStore
@@ -517,8 +517,7 @@ class ImageService:
         self._check_disk()
         day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         name = f"{kind}-{datetime.now(timezone.utc).strftime('%H%M%S')}-{uuid.uuid4().hex[:8]}.{imaging.EXT[fmt]}"
-        folder = self.outputs / day
-        folder.mkdir(parents=True, exist_ok=True)
+        folder = shared_dir(self.outputs / day)  # extensions (another user) save videos into the same day folder
         data = imaging.encode(img, fmt, quality=self.cfg.outputs.jpeg_quality, xmp=xmp)
         path = folder / name
         path.write_bytes(data)

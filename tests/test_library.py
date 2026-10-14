@@ -3,9 +3,11 @@ routes that change files only answering this server's own page."""
 
 import asyncio
 import io
+import os
 import zipfile
 from types import SimpleNamespace
 
+import pytest
 from PIL import Image
 from starlette.testclient import TestClient
 
@@ -155,3 +157,16 @@ def test_deleting_can_be_turned_off(tmp_path):
         r = c.post("/api/delete", json={"files": ["2026-01-02/image-120000-aaaa1111.png"]})
         assert r.status_code == 403 and "allow_delete" in r.json()["error"]
         assert c.get("/api/library").json()["allow_delete"] is False
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX permissions")
+def test_output_folders_are_shared_with_extensions(tmp_path):
+    """Extensions run as another user and save into the day folders the image server (root) may make first."""
+    from imagegen_mcp.library import shared_dir
+
+    day = shared_dir(tmp_path / "out" / "2026-01-02")
+    assert day.is_dir() and day.stat().st_mode & 0o777 == 0o777
+    old = tmp_path / "out" / "2026-01-01"
+    old.mkdir(mode=0o755)
+    shared_dir(old)  # an existing folder from before is opened up too
+    assert old.stat().st_mode & 0o777 == 0o777

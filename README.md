@@ -616,7 +616,7 @@ After a change, run the start script again and let it restart the server. The mo
 | `generation.default_size` | 1024x1024 | Size when a request gives none |
 | `generation.panorama_size` | 2048x1024 | Default panorama size (2880x1440 at most) |
 | `generation.wait_seconds` | 25 | How long a tool call (and each `get_job`) waits before returning a `job_id` (at most 280) |
-| `generation.idle_unload_seconds` | 0 | Free the GPU memory after this many idle seconds (0 = keep loaded) |
+| `generation.idle_unload_seconds` | 1800 | Free the GPU memory and RAM after this many idle seconds (0 = keep loaded) |
 | `outputs.keep_days` | 7 | Delete old results after this many days (0 = never) |
 | `server.port` | 5005 | Port of the server |
 | `server.public_url` | empty | Address used in returned links, e.g. `http://192.168.1.50:5005` |

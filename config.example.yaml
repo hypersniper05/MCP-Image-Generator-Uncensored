@@ -115,8 +115,8 @@ generation:
                            # a job_id and keep running; clients fetch the result with get_job. Keep this under
                            # your MCP clients' tool-call time limit (the strictest common one is 30 s). A user can
                            # change it per client with ?max_wait=N on the endpoint URL (at most 280).
-  idle_unload_seconds: 0   # 0 = keep the model loaded. >0: free the GPU memory after this many idle seconds;
-                           # the next request loads it again (about a minute).
+  idle_unload_seconds: 1800 # free the GPU memory and RAM after this many seconds without a job (30 minutes); the
+                           # next request loads the model again (25 s to a minute). 0 = keep it loaded.
 
 # -----------------------------------------------------------------------------
 # Output files (saved in ./outputs, served at http://<host>:<port>/outputs/...)

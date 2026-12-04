@@ -32,11 +32,13 @@ from .config import Config
 
 log = logging.getLogger("imagegen.models")
 
-DIFFUSION_REPO = "abenzerps/Qwen-Image-2.1-Uncensored-GGUF"
+# Renamed from abenzerps/Qwen-Image-2.1-Uncensored-GGUF on 2026-11-15, when its main branch was replaced by plain Turbo
+# quants; branch base still holds the uncensored and base files and the VAE, with the same SHA256s as before.
+DIFFUSION_REPO = "abenzerps/Qwen-Image-2.1-Turbo-Quantized"
 TURBO_REPO = "AtomicChat/Qwen-Image-2.1-Turbo-GGUF"  # Qwen/Qwen-Image-2.1-Turbo as GGUF, importance-matrix quants
 DIFFUSION_REPOS = {"uncensored": DIFFUSION_REPO, "base": DIFFUSION_REPO, "turbo": TURBO_REPO}
 DIFFUSION_REVISIONS = {
-    "uncensored": "1206d38bb47ef93961bfb77bc2c700d43a25860e",  # branch main
+    "uncensored": "4db8efdbe3426175988fca2ac50670f35ccb7ec9",  # branch base
     "base": "4db8efdbe3426175988fca2ac50670f35ccb7ec9",  # branch base
     "turbo": "bb25d06bc74119c12207243d68917951e6d9c232",
 }

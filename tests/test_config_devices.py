@@ -37,7 +37,7 @@ def test_quant_files():
         cfg = Config.model_validate({"model": {"quant": q}})
         f = diffusion_file(cfg)
         assert f.filename == name and f.sha256 and f.size > 4e9
-        assert "/resolve/1206d38b" in f.url
+        assert "abenzerps/Qwen-Image-2.1-Turbo-Quantized/resolve/4db8efdb" in f.url
 
 
 def test_base_variant_rejects_bf16():

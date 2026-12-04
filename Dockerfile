@@ -7,7 +7,7 @@
 # -----------------------------------------------------------------------------
 ARG CUDA_VERSION=12.8.2
 ARG UBUNTU_VERSION=24.04
-ARG SDCPP_REF=master-929-3f8527a
+ARG SDCPP_REF=master-1080-a3f46b6
 ARG SDCPP_REPO=https://github.com/leejet/stable-diffusion.cpp
 
 # ---------------------------------------------------------------- sources

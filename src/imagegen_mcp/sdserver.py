@@ -39,8 +39,12 @@ def child_env(extra: dict[str, str]) -> dict[str, str]:
     env.update(extra)
     return env
 
-_STEP_RE = re.compile(r"\|\s*(\d+)/(\d+) - ([\d.]+)(s/it|it/s)")
+# "|=====>    | 3/8 - 1.23s/it"; newer engines pad the speed to 10 characters and add " - ETA 00:05"
+_STEP_RE = re.compile(r"\|\s*(\d+)/(\d+) - \s*([\d.]+)(s/it|it/s)")
 _CUDA_DEV_RE = re.compile(r"Device (\d+): (.+?), compute capability.*?VRAM: (\d+) MiB")
+# Engine log level tags: "[ERROR  ] " / "[WARN   ] " (master-929), "[E] " / "[W] " (master-1080).
+_ERROR_TAG = re.compile(r"\[(?:ERROR\s*|E)\] ")
+_WARN_TAG = re.compile(r"\[(?:WARN\s*|W)\] ")
 
 ProgressCallback = Callable[[float, str], Awaitable[None]]
 
@@ -318,9 +322,9 @@ class SdServer:
             self.cuda_devices.append(f"cuda{dm.group(1)}: {dm.group(2)}")
             self.vram_mib[int(dm.group(1))] = int(dm.group(3))
         lvl = logging.DEBUG
-        if "[ERROR" in line or "GGML_ASSERT" in line or "error:" in line.lower():
+        if _ERROR_TAG.search(line) or "GGML_ASSERT" in line or "error:" in line.lower():
             lvl = logging.ERROR
-        elif "[WARN" in line:
+        elif _WARN_TAG.search(line):
             lvl = logging.WARNING
         elif any(k in line for k in ("ggml_cuda_init", "Device ", "load_backend", "auto-fit", "listening",
                                       "generate_image completed", "loading diffusion", "loading llm")):

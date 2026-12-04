@@ -14,12 +14,12 @@ dependencies = [
     "starlette>=1.7.0",  # used directly by server.py (routes, CORS, file responses)
     "uvicorn>=0.54.0",
     "httpx>=0.28.1,<1",  # httpx 1.0 drops AsyncClient, Limits, Timeout and MockTransport
-    "pydantic>=2.13.5",
+    "pydantic>=2.14.2",  # 2.14.0-2.14.2 fix validation-bypass and slow-validation advisories
     "pyyaml>=6.0.3",
-    "pillow>=12.3.0",
+    "pillow>=13.0.0",  # 13.0.0 fixes the decoder advisories of 12.x (the server decodes images from the network)
     "numpy>=2.4",
     "onnxruntime>=1.30.0",
-    "vtracer>=0.6.15",  # vectorize_image: traces flat images into SVG paths (MIT)
+    "vtracer>=0.6.15,<1",  # vectorize_image: traces flat images into SVG paths (MIT); 1.0 rewrote the tracer
     "resvg-py>=0.5.0",  # vectorize_image: renders the SVG preview (MIT; resvg itself is Apache-2.0 or MIT)
 ]
 
@@ -35,3 +35,4 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

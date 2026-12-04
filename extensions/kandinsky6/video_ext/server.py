@@ -169,6 +169,17 @@ def _read_video(rel: str):
     return frames, audio, rate
 
 
+def _join_sound(old, new):
+    """The sound of an extended video: the source video's sound, then the new part's. The source comes from
+    _read_video as (channels, samples): the MP4 writer stores the pipeline's mono sound as two equal channels. The
+    pipeline gives mono (samples,). Both become mono, the shape _save writes correctly."""
+    import torch
+
+    old = old.mean(0) if old.dim() == 2 else old
+    new = new.mean(0) if new.dim() == 2 else new
+    return torch.cat([old.to(new.dtype), new], dim=-1)
+
+
 def _save(frames, audio, sample_rate: int) -> tuple[str, str, bytes]:
     """Write the MP4 (H.264 + AAC) and a WebP poster. Returns (video rel path, poster rel path, small preview)."""
     from diffusers.utils import encode_video
@@ -388,8 +399,6 @@ def create_server(renderer: Renderer) -> MCPServer:
         seed = seed if seed is not None else secrets.randbelow(2**31)
 
         def work(progress, cancelled):
-            import torch
-
             start = time.perf_counter()
             clip = renderer.pipeline.render([compose(prompt, sound)] * segments, width=width, height=height,
                                             seed=seed, image=frames[-1], sound=sound, progress=progress,
@@ -400,9 +409,7 @@ def create_server(renderer: Renderer) -> MCPServer:
             if new_audio is not None:
                 new_audio = new_audio[..., int(round(clip.sample_rate / FPS)):]
             if audio is not None and new_audio is not None and rate == clip.sample_rate:
-                channels = new_audio.shape[0]
-                old = audio if audio.shape[0] == channels else audio.mean(0, keepdim=True).expand(channels, -1)
-                joined = torch.cat([old.to(new_audio.dtype), new_audio], dim=-1)
+                joined = _join_sound(audio, new_audio)
             else:
                 joined = new_audio if audio is None else None  # keep it simple: no sound if formats differ
             rel, poster, preview = _save(frames + new_frames, joined, clip.sample_rate)
